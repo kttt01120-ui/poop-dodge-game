@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6baa52">
+  <meta name="description" content="똥 피하기 대작전 프로젝트 소개 웹슬라이드">
+  <title>똥 피하기 대작전 — 프로젝트 소개</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #3d321f;
+      --muted: #776a52;
+      --green: #397e37;
+      --green-light: #a9d77d;
+      --orange: #e76d35;
+      --cream: #fff8e9;
+      --panel: rgba(255, 251, 239, .92);
+      --shadow: 0 24px 70px rgba(36, 68, 28, .2);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 20% 18%, rgba(217, 246, 157, .56), transparent 32%),
+        radial-gradient(ellipse at 86% 84%, rgba(255, 211, 129, .32), transparent 31%),
+        linear-gradient(135deg, #83bd62, #579647 58%, #367c3c);
+      color: var(--ink);
+      font-family: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    button, a { font: inherit; }
+    .ambient {
+      position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.52) 1.2px, transparent 1.5px);
+      background-size: 47px 47px; opacity: .2;
+      mask-image: linear-gradient(transparent, #000 17%, #000 84%, transparent);
+    }
+    .orb {
+      position: fixed; z-index: 0; border-radius: 50%; pointer-events: none;
+      filter: blur(1px); opacity: .38; animation: drift 9s ease-in-out infinite alternate;
+    }
+    .orb.one { width: 210px; height: 210px; left: -70px; top: 18%; background: #dcf5a0; }
+    .orb.two { width: 150px; height: 150px; right: 4%; bottom: 7%; background: #ffdb99; animation-delay: -4s; }
+    @keyframes drift { to { transform: translate(26px, -22px) scale(1.08); } }
+    .deck { position: relative; z-index: 1; width: 100%; height: 100%; }
+    .slide {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      padding: clamp(26px, 5.5vw, 76px) clamp(24px, 8vw, 120px) 88px;
+      opacity: 0; visibility: hidden; transform: translateX(32px) scale(.985);
+      transition: opacity .48s ease, transform .58s cubic-bezier(.2,.75,.2,1), visibility .48s;
+      overflow: auto;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: none; }
+    .frame { width: min(1120px, 100%); margin: auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px;
+      border: 1px solid rgba(255,255,255,.75); border-radius: 999px;
+      color: #315d2e; background: rgba(255,255,255,.55);
+      font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(231,109,53,.14); }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 18px; font-size: clamp(46px, 8.2vw, 100px); line-height: .98; letter-spacing: -.075em; }
+    h2 { margin-bottom: 12px; font-size: clamp(34px, 5vw, 62px); line-height: 1.03; letter-spacing: -.065em; }
+    .lead { max-width: 650px; color: #f8ffed; font-size: clamp(17px, 2.2vw, 23px); font-weight: 650; line-height: 1.65; text-wrap: pretty; }
+    .highlight { color: #fff1a8; }
+    .cover-grid, .split { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: clamp(30px, 6vw, 78px); }
+    .cover-copy { color: white; }
+    .cover-copy .eyebrow { margin-bottom: 22px; }
+    .cover-copy h1 { text-shadow: 0 6px 24px rgba(34,83,31,.22); }
+    .cover-copy .lead { margin-bottom: 25px; }
+    .cover-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: rgba(255,255,255,.88); font-size: 13px; font-weight: 800; }
+    .pill { padding: 8px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(255,255,255,.13); backdrop-filter: blur(10px); }
+    .screen-card {
+      position: relative; padding: 11px; overflow: hidden; border: 1px solid rgba(255,255,255,.8);
+      border-radius: 26px; background: rgba(255,255,255,.28); box-shadow: 0 32px 75px rgba(30,70,29,.27);
+      transform: rotate(1.5deg); animation: float 5s ease-in-out infinite;
+    }
+    .screen-card img { display: block; width: 100%; aspect-ratio: 1.49; object-fit: cover; object-position: center; border-radius: 17px; }
+    .screen-label {
+      position: absolute; left: 24px; bottom: 23px; padding: 8px 12px; border-radius: 999px;
+      color: white; background: rgba(37,52,28,.72); backdrop-filter: blur(8px);
+      font-size: 11px; font-weight: 900; letter-spacing: .08em;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(1.5deg); } 50% { transform: translateY(-10px) rotate(-.3deg); } }
+    .section-card {
+      padding: clamp(25px, 4vw, 48px); border: 1px solid rgba(255,255,255,.7);
+      border-radius: 30px; background: var(--panel); box-shadow: var(--shadow);
+    }
+    .section-card .eyebrow { margin-bottom: 18px; }
+    .section-card h2 { color: var(--ink); }
+    .section-card .lead { color: var(--muted); }
+    .accent { color: var(--green); }
+    .feature-list { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+    .feature-list li { display: flex; gap: 12px; align-items: flex-start; color: #554a36; font-weight: 750; line-height: 1.5; }
+    .feature-list li::before { content: "✓"; display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 8px; color: white; background: var(--green); font-size: 13px; font-weight: 1000; }
+    .screenshot { overflow: hidden; border: 9px solid rgba(255,255,255,.82); border-radius: 25px; box-shadow: var(--shadow); background: #70a853; }
+    .screenshot img { display: block; width: 100%; aspect-ratio: 1.49; object-fit: cover; }
+    .caption { margin: 12px 3px 0; color: rgba(255,255,255,.9); font-size: 12px; font-weight: 750; }
+    .why-card { position: relative; overflow: hidden; min-height: 390px; display: grid; align-content: center; padding: clamp(28px, 5vw, 56px); border-radius: 30px; color: white; background: linear-gradient(145deg, #35763e, #285e3b); box-shadow: var(--shadow); }
+    .why-card::after { content: "↗"; position: absolute; right: -10px; bottom: -114px; color: rgba(255,255,255,.075); font-size: 330px; font-weight: 1000; line-height: 1; transform: rotate(-25deg); }
+    .why-card h2, .why-card p, .why-card .eyebrow { position: relative; z-index: 1; }
+    .why-card .eyebrow { margin-bottom: 20px; color: #24572b; }
+    .why-card h2 { max-width: 570px; }
+    .why-card p { max-width: 560px; margin-bottom: 0; color: rgba(255,255,255,.82); font-size: 18px; line-height: 1.65; }
+    .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+    .loop-step { position: relative; min-height: 120px; padding: 17px 14px; border: 1px solid #ebdfc3; border-radius: 18px; background: #fffdf7; text-align: center; }
+    .loop-step b { display: block; margin: 6px 0; color: var(--green); font-size: 16px; }
+    .loop-step span { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .loop-step em { display: inline-grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; color: white; background: var(--orange); font-size: 15px; font-style: normal; font-weight: 900; }
+    .why-aside { display: grid; gap: 12px; }
+    .reason { padding: 20px 22px; border: 1px solid rgba(255,255,255,.75); border-radius: 19px; background: rgba(255,255,255,.88); box-shadow: 0 12px 25px rgba(35,70,30,.1); }
+    .reason strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 17px; }
+    .reason span { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .when-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 24px; align-items: stretch; }
+    .when-main { padding: clamp(28px, 4vw, 48px); border-radius: 30px; color: white; background: linear-gradient(150deg,#e98243,#d85b31); box-shadow: var(--shadow); }
+    .when-main .eyebrow { color: #9b3d20; background: rgba(255,255,255,.73); }
+    .when-main h2 { margin-top: 20px; }
+    .when-main p { color: rgba(255,255,255,.88); font-size: 17px; line-height: 1.65; }
+    .when-main .big-emoji { display: block; margin-bottom: 17px; font-size: 58px; animation: bob 2s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-8px) rotate(5deg); } }
+    .when-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .when-tile { display: flex; flex-direction: column; justify-content: center; padding: 21px; border: 1px solid rgba(255,255,255,.72); border-radius: 21px; background: rgba(255,251,239,.92); box-shadow: 0 12px 25px rgba(35,70,30,.1); }
+    .when-tile span { margin-bottom: 10px; font-size: 29px; }
+    .when-tile strong { margin-bottom: 5px; font-size: 15px; }
+    .when-tile small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-top: 21px; }
+    .control { padding: 15px 10px; border: 1px solid #ebdfc3; border-radius: 16px; background: #fffdf7; text-align: center; }
+    .control kbd { display: inline-grid; min-width: 37px; height: 34px; place-items: center; margin-bottom: 8px; padding: 0 8px; border: 1px solid #e3d4b9; border-bottom-width: 4px; border-radius: 9px; background: white; color: #624b30; font: 900 12px system-ui; }
+    .control strong { display: block; font-size: 13px; }
+    .control small { color: var(--muted); font-size: 10px; }
+    .closing { text-align: center; color: white; }
+    .closing .eyebrow { margin-bottom: 23px; }
+    .closing h2 { font-size: clamp(39px, 7vw, 82px); }
+    .closing p { max-width: 590px; margin: 0 auto 26px; color: rgba(255,255,255,.87); font-size: 18px; line-height: 1.65; }
+    .play-link { display: inline-flex; align-items: center; gap: 11px; padding: 15px 22px; border-radius: 15px; color: #fff; background: var(--orange); box-shadow: 0 7px 0 #a63d21, 0 17px 32px rgba(46,74,32,.25); text-decoration: none; font-weight: 950; transition: transform .16s ease, box-shadow .16s ease; }
+    .play-link:hover { transform: translateY(-3px); box-shadow: 0 10px 0 #a63d21, 0 20px 36px rgba(46,74,32,.28); }
+    .footer { position: fixed; z-index: 5; right: clamp(18px, 4vw, 52px); bottom: 20px; left: clamp(18px, 4vw, 52px); display: flex; align-items: center; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.9); font-size: 12px; font-weight: 850; }
+    .progress-track { position: fixed; z-index: 6; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,.2); }
+    .progress { width: 16.666%; height: 100%; background: #ffe08b; transition: width .45s ease; }
+    .nav { display: flex; align-items: center; gap: 8px; }
+    .nav button, .dot {
+      display: grid; place-items: center; width: 39px; height: 39px; padding: 0;
+      border: 1px solid rgba(255,255,255,.45); border-radius: 50%; color: white;
+      background: rgba(32,74,34,.3); cursor: pointer; backdrop-filter: blur(8px);
+      transition: background .16s ease, transform .16s ease;
+    }
+    .nav button:hover, .dot:hover { background: rgba(32,74,34,.65); transform: translateY(-2px); }
+    .nav button:disabled { opacity: .4; cursor: default; transform: none; }
+    .dots { display: flex; gap: 6px; margin: 0 5px; }
+    .dot { width: 9px; height: 9px; border: 0; background: rgba(255,255,255,.48); }
+    .nav .dot { width: 9px; height: 9px; }
+    .nav .dot[aria-current="true"] { width: 25px; height: 9px; border-radius: 99px; background: #ffe08b; }
+    .count { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+    .reveal { opacity: 0; transform: translateY(18px); }
+    .active .reveal { animation: reveal .65s cubic-bezier(.2,.75,.2,1) forwards; }
+    .active .reveal:nth-child(2) { animation-delay: .08s; }
+    .active .reveal:nth-child(3) { animation-delay: .16s; }
+    .active .reveal:nth-child(4) { animation-delay: .24s; }
+    @keyframes reveal { to { opacity: 1; transform: none; } }
+    :focus-visible { outline: 3px solid #ffe08b; outline-offset: 4px; }
+    @media (max-width: 760px) {
+      .slide { padding: 32px 20px 86px; }
+      .cover-grid, .split, .when-layout { grid-template-columns: 1fr; gap: 18px; }
+      .cover-copy h1 { font-size: clamp(48px, 13vw, 76px); }
+      .cover-copy .lead { margin-bottom: 14px; }
+      .screen-card { max-width: 560px; margin: 0 auto; }
+      .screen-card img { aspect-ratio: 1.75; }
+      .section-card { padding: 25px; }
+      .screenshot { max-width: 620px; margin: auto; }
+      .why-card { min-height: auto; padding: 28px; }
+      .why-card p { font-size: 15px; }
+      .loop-step { min-height: 100px; padding: 12px 8px; }
+      .when-main { padding: 25px; }
+      .when-main h2 { margin: 10px 0; }
+      .when-main .big-emoji { display: none; }
+      .footer { bottom: 13px; }
+    }
+    @media (max-width: 480px) {
+      .slide { padding: 20px 15px 80px; }
+      .eyebrow { font-size: 10px; }
+      .section-card h2 { font-size: 34px; }
+      .section-card .lead { font-size: 15px; }
+      .feature-list { gap: 8px; margin-top: 16px; }
+      .feature-list li { font-size: 13px; }
+      .loop { gap: 6px; }
+      .loop-step b { font-size: 13px; }
+      .loop-step span { font-size: 10px; }
+      .when-grid { gap: 7px; }
+      .when-tile { padding: 13px; }
+      .when-tile span { font-size: 23px; margin-bottom: 5px; }
+      .when-tile strong { font-size: 12px; }
+      .when-tile small { font-size: 10px; }
+      .controls { grid-template-columns: 1fr 1fr; }
+      .control { padding: 10px 6px; }
+      .footer { font-size: 10px; }
+      .nav { gap: 5px; }
+      .nav button { width: 34px; height: 34px; }
+      .dots { gap: 4px; margin: 0 1px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="orb one" aria-hidden="true"></div>
+  <div class="orb two" aria-hidden="true"></div>
+  <main class="deck" aria-label="똥 피하기 대작전 프로젝트 소개">
+    <section class="slide active" aria-label="표지">
+      <div class="frame cover-grid">
+        <div class="cover-copy">
+          <span class="eyebrow reveal">A tiny browser arcade game</span>
+          <h1 class="reveal">똥 피하기<br><span class="highlight">대작전</span></h1>
+          <p class="lead reveal">떨어지는 똥을 피하고, 코인을 모으고,<br>최고 점수에 도전하는 캐주얼 아케이드 게임.</p>
+          <div class="cover-meta reveal"><span class="pill">WHAT · WHY · WHEN</span><span>약 2분 프로젝트 투어</span></div>
+        </div>
+        <figure class="screen-card reveal">
+          <img src="assets/game-start.jpeg" alt="게임 시작 화면을 실제 브라우저에서 캡처한 이미지">
+          <figcaption class="screen-label">실제 게임 화면 · 시작</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="WHAT: 프로젝트란?">
+      <div class="frame split">
+        <div class="section-card reveal">
+          <span class="eyebrow">01 · WHAT</span>
+          <h2>무엇을<br><span class="accent">만들었나요?</span></h2>
+          <p class="lead">설치 없이 브라우저에서 바로 즐기는 <b>생존형 미니 게임</b>입니다.</p>
+          <ul class="feature-list">
+            <li>키보드나 드래그로 캐릭터를 움직여 낙하물을 피합니다.</li>
+            <li>오래 버틸수록 점수가 오르고, 난이도도 함께 올라갑니다.</li>
+            <li>코인을 모아 보호막·시간 감속 같은 아이템을 살 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <figure class="screenshot"><img src="assets/gameplay.jpeg" alt="점수와 생명 HUD가 보이는 실제 게임 플레이 캡처"></figure>
+          <p class="caption">플레이 중 점수·생존 시간·난이도·생명을 한눈에 확인</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="WHY: 왜 만들었나요?">
+      <div class="frame split">
+        <div class="why-card reveal">
+          <span class="eyebrow">02 · WHY</span>
+          <h2>규칙은 쉽고,<br>도전은 계속되게.</h2>
+          <p>누구나 곧바로 시작하고, 플레이할수록 “한 번만 더!”를 느끼도록 만들었습니다. 짧은 라운드 안에 회피·보상·성장의 재미를 담았습니다.</p>
+          <div class="loop">
+            <div class="loop-step"><em>1</em><b>경고 확인</b><span>위험 위치를 살펴요</span></div>
+            <div class="loop-step"><em>2</em><b>재빨리 회피</b><span>움직여 살아남아요</span></div>
+            <div class="loop-step"><em>3</em><b>보상과 성장</b><span>점수·골드를 모아요</span></div>
+          </div>
+        </div>
+        <div class="why-aside">
+          <div class="reason reveal"><strong>시작은 가볍게</strong><span>HTML 파일을 열면 바로 플레이. 설치나 회원가입이 필요 없습니다.</span></div>
+          <div class="reason reveal"><strong>실패해도 다시 도전</strong><span>짧은 생존 라운드와 최고 점수 기록으로 재도전 동기를 줍니다.</span></div>
+          <div class="reason reveal"><strong>선택에 보상이 따라와요</strong><span>위험을 감수해 코인을 모으고, 상점에서 다음 생존을 준비합니다.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="WHEN: 언제 즐기면 좋을까요?">
+      <div class="frame when-layout">
+        <div class="when-main reveal">
+          <span class="eyebrow">03 · WHEN</span>
+          <span class="big-emoji" aria-hidden="true">⏱️</span>
+          <h2>잠깐의 틈에,<br>가볍게 한 판!</h2>
+          <p>쉬는 시간에 짧게 즐기거나, 웹 게임의 구조를 살펴보고 싶은 순간에 열어 보세요. PC와 모바일 브라우저 모두에서 플레이할 수 있습니다.</p>
+        </div>
+        <div class="when-grid">
+          <div class="when-tile reveal"><span>☕</span><strong>짧은 휴식 시간</strong><small>몇 분 동안 집중해서 기록에 도전</small></div>
+          <div class="when-tile reveal"><span>🧑‍💻</span><strong>웹 개발 입문</strong><small>Canvas·게임 루프·충돌 처리 살펴보기</small></div>
+          <div class="when-tile reveal"><span>📱</span><strong>이동 중 모바일</strong><small>터치 드래그로 간단하게 이동</small></div>
+          <div class="when-tile reveal"><span>🎮</span><strong>친구와 기록 경쟁</strong><small>브라우저에 저장되는 최고 점수 갱신</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="조작법과 주요 기능">
+      <div class="frame split">
+        <div class="section-card reveal">
+          <span class="eyebrow">QUICK START</span>
+          <h2>조작은<br><span class="accent">이것만 기억!</span></h2>
+          <p class="lead">키보드, 터치, 마우스 드래그 중 편한 방법으로 움직이세요.</p>
+          <div class="controls">
+            <div class="control"><kbd>WASD</kbd><strong>이동</strong><small>방향키도 가능</small></div>
+            <div class="control"><kbd>드래그</kbd><strong>터치 이동</strong><small>모바일 지원</small></div>
+            <div class="control"><kbd>B</kbd><strong>상점</strong><small>모은 골드 사용</small></div>
+            <div class="control"><kbd>P / ESC</kbd><strong>일시정지</strong><small>언제든 잠깐 멈춤</small></div>
+          </div>
+          <ul class="feature-list">
+            <li>점수와 최고 기록은 브라우저에 자동 저장됩니다.</li>
+            <li>시간이 지나면 낙하 속도와 난이도가 올라갑니다.</li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <figure class="screenshot"><img src="assets/game-start.jpeg" alt="WASD 키 안내와 시작 버튼이 표시된 게임 시작 화면"></figure>
+          <p class="caption">별도 설치 없이 시작 버튼 하나로 바로 플레이</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="마무리">
+      <div class="frame closing">
+        <span class="eyebrow reveal">READY WHEN YOU ARE</span>
+        <h2 class="reveal">자, 한 판<br><span class="highlight">버텨 볼까요?</span></h2>
+        <p class="reveal">똥을 피하고, 코인을 줍고, 나만의 최고 기록을 만들어 보세요. 게임은 이 저장소의 <b>index.html</b>에서 실행할 수 있습니다.</p>
+        <a class="play-link reveal" href="../index.html">💩 게임 시작하기 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <div class="progress-track" aria-hidden="true"><div class="progress" id="progress"></div></div>
+  <footer class="footer">
+    <span>똥 피하기 대작전 <span aria-hidden="true">·</span> 프로젝트 소개</span>
+    <div class="nav" aria-label="슬라이드 탐색">
+      <button id="prev" type="button" aria-label="이전 슬라이드">←</button>
+      <div class="dots" id="dots" aria-label="슬라이드 위치"></div>
+      <button id="next" type="button" aria-label="다음 슬라이드">→</button>
+      <span class="count" id="count" aria-live="polite">01 / 06</span>
+    </div>
+    <span>← → 키로 넘기기</span>
+  </footer>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const dots = document.getElementById("dots");
+      const progress = document.getElementById("progress");
+      const count = document.getElementById("count");
+      const prev = document.getElementById("prev");
+      const next = document.getElementById("next");
+      let current = 0;
+
+      slides.forEach((slide, index) => {
+        slide.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+        const dot = document.createElement("button");
+        dot.className = "dot";
+        dot.type = "button";
+        dot.setAttribute("aria-label", `${index + 1}번 슬라이드로 이동`);
+        dot.addEventListener("click", () => show(index));
+        dots.append(dot);
+      });
+
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === current);
+          slide.setAttribute("aria-hidden", i === current ? "false" : "true");
+        });
+        [...dots.children].forEach((dot, i) => {
+          if (i === current) dot.setAttribute("aria-current", "true");
+          else dot.removeAttribute("aria-current");
+        });
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        prev.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+      }
+
+      prev.addEventListener("click", () => show(current - 1));
+      next.addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (["ArrowRight", " ", "PageDown"].includes(event.key)) {
+          event.preventDefault();
+          show(current + 1);
+        } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+          event.preventDefault();
+          show(current - 1);
+        } else if (event.key === "Home") show(0);
+        else if (event.key === "End") show(slides.length - 1);
+      });
+      let touchStart = 0;
+      document.addEventListener("touchstart", event => { touchStart = event.changedTouches[0].screenX; }, {passive:true});
+      document.addEventListener("touchend", event => {
+        const delta = event.changedTouches[0].screenX - touchStart;
+        if (Math.abs(delta) > 60) show(current + (delta < 0 ? 1 : -1));
+      }, {passive:true});
+      show(0);
+    })();
+  </script>
+</body>
+</html>
